@@ -3,11 +3,19 @@ import { Txt2ImgWorkerClient } from 'web-txt2img';
 
 export type GenerationStatus = 'idle' | 'loading_model' | 'generating' | 'success' | 'error';
 
+export type Generation = {
+  id: string;
+  url: string;
+  prompt: string;
+  createdAt: number;
+};
+
 export function useImageGeneration() {
   const [status, setStatus] = useState<GenerationStatus>('idle');
   const [progress, setProgress] = useState<number>(0);
   const [error, setError] = useState<string | null>(null);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const [generations, setGenerations] = useState<Generation[]>([]);
   const clientRef = useRef<Txt2ImgWorkerClient | null>(null);
 
   const hasLoadedModel = useRef(false);
@@ -36,10 +44,11 @@ export function useImageGeneration() {
     setStatus('idle');
     setProgress(0);
     setError(null);
-    if (imageUrl) {
-      URL.revokeObjectURL(imageUrl);
-      setImageUrl(null);
-    }
+    // Remove object URL revoke so history items don't break
+    // if (imageUrl) {
+    //   URL.revokeObjectURL(imageUrl);
+    //   setImageUrl(null);
+    // }
 
     try {
       if (!hasLoadedModel.current) {
@@ -81,7 +90,17 @@ export function useImageGeneration() {
       
       if (result.ok) {
         setStatus('success');
-        setImageUrl(URL.createObjectURL(result.blob));
+        const newUrl = URL.createObjectURL(result.blob);
+        setImageUrl(newUrl);
+        setGenerations(prev => [
+          {
+            id: Math.random().toString(36).substring(2, 9),
+            url: newUrl,
+            prompt,
+            createdAt: Date.now()
+          },
+          ...prev
+        ]);
       } else {
         setStatus('error');
         setError(result.message || result.reason || "Erro desconhecido ao gerar a imagem");
@@ -97,6 +116,7 @@ export function useImageGeneration() {
     progress,
     error,
     imageUrl,
+    generations,
     generateImage
   };
 }

@@ -11,10 +11,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { ImageIcon, Wand2, Loader2, AlertCircle, DownloadCloud, CheckCircle2 } from "lucide-react";
 import { ModeToggle } from "@/components/mode-toggle";
+import { ImageActions } from "@/components/image-actions";
 
 export default function Home() {
   const [prompt, setPrompt] = useState("");
-  const { status, progress, error, imageUrl, generateImage } = useImageGeneration();
+  const { status, progress, error, imageUrl, generations, generateImage } = useImageGeneration();
 
   const handleGenerate = (e: React.FormEvent) => {
     e.preventDefault();
@@ -27,17 +28,18 @@ export default function Home() {
   const isBusy = isGenerating || isLoadingModel;
 
   return (
-    <main className="min-h-screen relative flex items-center justify-center p-4 sm:p-8 bg-background overflow-hidden">
-      <div className="absolute top-4 right-4 z-50">
+    <main className="min-h-screen relative flex flex-col items-center p-4 sm:p-8 bg-background overflow-x-hidden py-12">
+      <div className="fixed top-4 right-4 z-50">
         <ModeToggle />
       </div>
       
       {/* Abstract Background Effects */}
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary/10 via-background to-background" />
-      <div className="pointer-events-none absolute h-full w-full bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px]" />
+      <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary/10 via-background to-background" />
+      <div className="pointer-events-none fixed inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px]" />
       
-      <Card className="w-full max-w-2xl shadow-2xl border-muted/50 backdrop-blur-sm bg-card/80 z-10 relative">
-        <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent" />
+      <div className="w-full max-w-2xl z-10 flex flex-col gap-8 my-auto">
+        <Card className="w-full shadow-2xl border-muted/50 backdrop-blur-sm bg-card/80 relative">
+          <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent" />
         <CardHeader className="text-center space-y-3 pb-8 pt-8">
           <CardTitle className="text-4xl sm:text-5xl font-extrabold tracking-tight bg-gradient-to-br from-foreground via-foreground/90 to-foreground/50 bg-clip-text text-transparent">
             Local Text-to-Image
@@ -143,12 +145,19 @@ export default function Home() {
             )}
 
             {imageUrl && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img 
-                src={imageUrl} 
-                alt={prompt} 
-                className={`w-full h-auto transition-opacity duration-500 ${isBusy ? 'opacity-30' : 'opacity-100'}`}
-              />
+              <>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img 
+                  src={imageUrl} 
+                  alt={prompt} 
+                  className={`w-full h-auto transition-opacity duration-500 ${isBusy ? 'opacity-30' : 'opacity-100'}`}
+                />
+                {!isBusy && status === 'success' && (
+                  <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-20">
+                    <ImageActions url={imageUrl} prompt={prompt} />
+                  </div>
+                )}
+              </>
             )}
           </div>
         </CardContent>
@@ -159,6 +168,37 @@ export default function Home() {
           </p>
         </CardFooter>
       </Card>
+
+      {generations.length > 0 && (
+        <div className="w-full animate-in fade-in slide-in-from-bottom-4 duration-700">
+          <div className="flex items-center gap-2 mb-4 px-1">
+            <ImageIcon className="w-5 h-5 text-primary" />
+            <h3 className="text-xl font-bold tracking-tight">Generation History</h3>
+            <Badge variant="secondary" className="ml-auto rounded-full bg-primary/10 text-primary border-primary/20">
+              {generations.length} {generations.length === 1 ? 'image' : 'images'}
+            </Badge>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+            {generations.map((g) => (
+              <div key={g.id} className="group relative aspect-square rounded-2xl overflow-hidden border border-muted/50 bg-muted/20 shadow-sm hover:shadow-md transition-all duration-300">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img 
+                  src={g.url} 
+                  alt={g.prompt} 
+                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" 
+                />
+                <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-20">
+                  <ImageActions url={g.url} prompt={g.prompt} />
+                </div>
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-background/90 via-background/80 to-transparent p-4 pt-12 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out">
+                  <p className="text-xs text-foreground/90 line-clamp-2 font-medium">{g.prompt}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+      </div>
     </main>
   );
 }
