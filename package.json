@@ -1,6 +1,8 @@
 {
-  "name": "temp-app",
-  "version": "0.1.0",
+  "name": "generative-image-browser",
+  "version": "1.0.0",
+  "description": "Generate high-quality images directly in your browser using SD-Turbo and WebGPU.",
+  "author": "Higor Silva Rosa",
   "private": true,
   "scripts": {
     "dev": "next dev --webpack",
