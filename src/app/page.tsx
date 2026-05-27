@@ -1,65 +1,164 @@
-import Image from "next/image";
+"use client";
+
+import { useState } from "react";
+import { useImageGeneration } from "@/hooks/useImageGeneration";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Badge } from "@/components/ui/badge";
+import { ImageIcon, Wand2, Loader2, AlertCircle, DownloadCloud, CheckCircle2 } from "lucide-react";
+import { ModeToggle } from "@/components/mode-toggle";
 
 export default function Home() {
+  const [prompt, setPrompt] = useState("");
+  const { status, progress, error, imageUrl, generateImage } = useImageGeneration();
+
+  const handleGenerate = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!prompt.trim()) return;
+    generateImage(prompt);
+  };
+
+  const isGenerating = status === 'generating';
+  const isLoadingModel = status === 'loading_model';
+  const isBusy = isGenerating || isLoadingModel;
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+    <main className="min-h-screen relative flex items-center justify-center p-4 sm:p-8 bg-background overflow-hidden">
+      <div className="absolute top-4 right-4 z-50">
+        <ModeToggle />
+      </div>
+      
+      {/* Abstract Background Effects */}
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary/10 via-background to-background" />
+      <div className="pointer-events-none absolute h-full w-full bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px]" />
+      
+      <Card className="w-full max-w-2xl shadow-2xl border-muted/50 backdrop-blur-sm bg-card/80 z-10 relative">
+        <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent" />
+        <CardHeader className="text-center space-y-3 pb-8 pt-8">
+          <CardTitle className="text-4xl sm:text-5xl font-extrabold tracking-tight bg-gradient-to-br from-foreground via-foreground/90 to-foreground/50 bg-clip-text text-transparent">
+            Local Text-to-Image
+          </CardTitle>
+          <CardDescription className="text-base max-w-lg mx-auto">
+            Experience private, lightning-fast image generation directly in your browser. Powered by 1-step diffusion.
+          </CardDescription>
+          <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
+            <Badge variant="outline" className="bg-background/50 border-primary/20 text-xs text-foreground/80 font-medium">Model: SD-Turbo</Badge>
+            <Badge variant="outline" className="bg-background/50 border-primary/20 text-xs text-foreground/80 font-medium">Size: ~2.3GB</Badge>
+            <Badge variant="outline" className="bg-background/50 border-primary/20 text-xs text-foreground/80 font-medium">Backend: WebGPU</Badge>
+            <Badge variant="outline" className="bg-background/50 border-primary/20 text-xs text-foreground/80 font-medium">Resolution: 512x512</Badge>
+          </div>
+        </CardHeader>
+        
+        <CardContent className="space-y-8">
+          {/* Input Form */}
+          <form onSubmit={handleGenerate} className="flex flex-col sm:flex-row gap-3">
+            <Input
+              type="text"
+              placeholder="A cute cat playing with a red ball..."
+              value={prompt}
+              onChange={(e) => setPrompt(e.target.value)}
+              disabled={isBusy}
+              className="flex-1 text-base h-12"
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+            <Button 
+              type="submit" 
+              disabled={isBusy || !prompt.trim()} 
+              className="h-12 px-8 shadow-md transition-all duration-300 hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] bg-gradient-to-br from-primary to-primary/80"
+            >
+              {isBusy ? (
+                <>
+                  <Loader2 data-icon="inline-start" className="animate-spin" />
+                  Please wait
+                </>
+              ) : (
+                <>
+                  <Wand2 data-icon="inline-start" />
+                  Generate
+                </>
+              )}
+            </Button>
+          </form>
+
+          {/* Status Badge */}
+          <div className="flex justify-center">
+            {status === 'success' && (
+              <Badge variant="secondary" className="flex items-center gap-1.5 px-3 py-1 bg-green-500/10 text-green-600 dark:text-green-400 border-green-500/20">
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                Generation Complete
+              </Badge>
+            )}
+            {isLoadingModel && (
+              <Badge variant="secondary" className="flex items-center gap-1.5 px-3 py-1">
+                <DownloadCloud className="w-3.5 h-3.5 animate-pulse" />
+                Downloading Model
+              </Badge>
+            )}
+            {isGenerating && (
+              <Badge variant="default" className="flex items-center gap-1.5 px-3 py-1">
+                <Wand2 className="w-3.5 h-3.5 animate-pulse" />
+                Generating
+              </Badge>
+            )}
+          </div>
+
+          {/* Error Alert */}
+          {error && (
+            <Alert variant="destructive">
+              <AlertCircle className="h-4 w-4" />
+              <AlertTitle>Error</AlertTitle>
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
+          )}
+
+          {/* Image Preview Area */}
+          <div className="group relative w-full max-w-md mx-auto min-h-[300px] h-auto rounded-2xl overflow-hidden border-2 border-dashed border-muted-foreground/20 bg-muted/10 hover:border-primary/50 transition-colors duration-500 flex flex-col items-center justify-center">
+            {status === 'idle' && !imageUrl && (
+              <div className="text-muted-foreground flex flex-col items-center gap-3 p-8 text-center transition-transform duration-500 group-hover:scale-105">
+                <div className="p-4 rounded-full bg-muted/50 ring-1 ring-muted-foreground/10">
+                  <ImageIcon className="w-10 h-10 opacity-70" />
+                </div>
+                <p className="font-medium">Enter a prompt to generate an image</p>
+              </div>
+            )}
+
+            {isBusy && (
+              <div className="absolute inset-0 z-10 bg-background/80 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center space-y-4">
+                <Loader2 className="w-10 h-10 animate-spin text-primary" />
+                <div className="space-y-2 w-full max-w-xs">
+                  <p className="font-medium text-sm">
+                    {isLoadingModel ? 'Loading SD-Turbo model to GPU (~2.3GB)...' : 'Running 1-Step Diffusion Inference...'}
+                  </p>
+                  <Progress value={progress} className="h-2 w-full" />
+                  <p className="text-xs text-muted-foreground">{Math.round(progress)}%</p>
+                </div>
+              </div>
+            )}
+
+            {(isBusy || (status === 'success' && !imageUrl)) && (
+              <Skeleton className="absolute inset-0 w-full h-full min-h-[300px]" />
+            )}
+
+            {imageUrl && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img 
+                src={imageUrl} 
+                alt={prompt} 
+                className={`w-full h-auto transition-opacity duration-500 ${isBusy ? 'opacity-30' : 'opacity-100'}`}
+              />
+            )}
+          </div>
+        </CardContent>
+        
+        <CardFooter className="justify-center pt-2 pb-6">
+          <p className="text-xs text-muted-foreground text-center">
+            First generation takes longer to download the ~2.3GB WebGPU model. Subsequent generations are near instant.
+          </p>
+        </CardFooter>
+      </Card>
+    </main>
   );
 }

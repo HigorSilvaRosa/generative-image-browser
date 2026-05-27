@@ -1,36 +1,62 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Local Text-to-Image Browser
 
-## Getting Started
+Generate high-quality 512x512 images directly in your browser using AI. No backend servers, no API costs, and complete privacy. 
 
-First, run the development server:
+This project leverages **WebGPU**, the `web-txt2img` library, and the **SD-Turbo** model to perform 1-step stable diffusion inference entirely on the client side.
 
+![Application Preview](https://via.placeholder.com/800x400?text=Local+Text-to-Image+App)
+
+## 🌟 Features
+
+- **100% Client-Side Inference:** All AI computations run locally in the browser.
+- **Lightning Fast:** Uses SD-Turbo for single-step generation via WebGPU.
+- **Background Processing:** Inference is isolated in a Web Worker, ensuring a smooth, non-blocking UI.
+- **Premium Interface:** Built with Next.js 16, Tailwind CSS v4, and `shadcn/ui` for a dynamic and responsive glassmorphism aesthetic.
+- **Smart Caching:** The ~2.3GB model is cached in the browser's IndexedDB after the first download.
+
+## 🚀 Getting Started
+
+### Prerequisites
+- Node.js (v18 or higher)
+- A modern browser with **WebGPU** support (e.g., Google Chrome 113+, Microsoft Edge).
+- A dedicated GPU is highly recommended for generation speed.
+
+### Installation
+
+1. Clone the repository and install dependencies:
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+2. Start the development server:
+```bash
+npm run dev
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+3. Open [http://localhost:3000](http://localhost:3000) in your WebGPU-enabled browser.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Building for Production
 
-## Learn More
+To create an optimized production build:
+```bash
+npm run build
+npm start
+```
 
-To learn more about Next.js, take a look at the following resources:
+## 🧠 Technical Details & Troubleshooting
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- **Model Download:** The very first generation will require downloading the SD-Turbo model (~2.3GB). Ensure you have a stable internet connection.
+- **Loading Times:** Even after caching, transferring 2.3GB of weights from your SSD to the GPU memory takes between 5 to 15 seconds. The UI will show "Loading SD-Turbo model to GPU...".
+- **Repetitive Downloads:** If the application seems to download the model from the internet every time you refresh, your browser may be hitting a `QuotaExceededError`. Browsers restrict local storage based on your available disk space. Ensure you have plenty of free space on your primary hard drive.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 🛠️ Tech Stack
 
-## Deploy on Vercel
+- [Next.js (App Router)](https://nextjs.org/)
+- [web-txt2img](https://github.com/lacerbi/web-txt2img)
+- [ONNX Runtime Web](https://onnxruntime.ai/)
+- [Tailwind CSS v4](https://tailwindcss.com/)
+- [shadcn/ui](https://ui.shadcn.com/)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+---
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+*Note: This project is a demonstration of edge AI capabilities on the web. The SD-Turbo model weights are fetched directly from Hugging Face's CDN by the `web-txt2img` library.*
